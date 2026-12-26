@@ -31,18 +31,18 @@ pub fn Request::validate(self : Request) -> String? {
   let people : Map[String, Bool] = Map([])
   let papers : Map[String, Bool] = Map([])
   for r in self.reviewers {
-    if r.id.trim().is_empty() || people.contains(r.id) || r.capacity < 0 {
+    if invalid_id(r.id) || people.contains(r.id) || r.capacity < 0 {
       return Some("invalid reviewer: \{r.id}")
     }
     people[r.id] = true
   }
   for p in self.papers {
-    if p.id.trim().is_empty() || papers.contains(p.id) || p.need < 0 {
+    if invalid_id(p.id) || papers.contains(p.id) || p.need < 0 {
       return Some("invalid paper: \{p.id}")
     }
     papers[p.id] = true
-    if p.authors.is_empty() || p.authors.any(id => id.trim().is_empty()) {
-      return Some("missing author: \{p.id}")
+    if p.authors.is_empty() || p.authors.any(id => invalid_id(id)) {
+      return Some("missing or invalid author: \{p.id}")
     }
     for id in p.blocked {
       if !people.contains(id) {
@@ -51,4 +51,9 @@ pub fn Request::validate(self : Request) -> String? {
     }
   }
   None
+}
+
+///|
+fn invalid_id(id : String) -> Bool {
+  id.is_empty() || id.trim().length() != id.length()
 }

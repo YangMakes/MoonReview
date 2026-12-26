@@ -13,3 +13,14 @@ test "invalid roster and misspelled exclusions" {
     is Some(_),
   )
 }
+
+///|
+test "whitespace must never turn self review into an eligible edge" {
+  let q = sample()
+  let x = q.papers[0]
+  assert_true(solve({ ..q, papers: [{ ..x, authors: ["a "], }], }) is Err(_))
+  assert_true(
+    solve({ ..q, reviewers: [{ id: " a", capacity: 1, }], }) is Err(_),
+  )
+  assert_true(solve({ ..q, papers: [{ ..x, id: " x", }], }) is Err(_))
+}
