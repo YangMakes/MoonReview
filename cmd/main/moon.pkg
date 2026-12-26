@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "YangMakes/moonreview" @review,
+}
+
+pkgtype(kind: "executable")
