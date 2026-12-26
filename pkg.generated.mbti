@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn audit(Request, Array[Assignment]) -> Array[String]
+
 pub fn solve(Request) -> Result[Plan, String]
 
 // Errors
