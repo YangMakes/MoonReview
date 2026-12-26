@@ -6,10 +6,17 @@ import {
 }
 
 // Values
+pub fn solve(Request) -> Result[Plan, String]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Assignment {
+  reviewer : String
+  paper : String
+}
+
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct Paper {
   id : String
@@ -18,6 +25,12 @@ pub(all) struct Paper {
   need : Int32
 }
 pub fn Paper::allows(Self, String) -> Bool
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Plan {
+  assignments : Array[Assignment]
+  missing : Map[String, Int32]
+}
 
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct Request {
