@@ -1,0 +1,37 @@
+// Generated file, DON'T EDIT IT
+package "YangMakes/moonreview"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Paper {
+  id : String
+  authors : Array[String]
+  blocked : Array[String]
+  need : Int32
+}
+pub fn Paper::allows(Self, String) -> Bool
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Request {
+  reviewers : Array[Reviewer]
+  papers : Array[Paper]
+}
+pub fn Request::validate(Self) -> String?
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Reviewer {
+  id : String
+  capacity : Int32
+}
+
+// Type aliases
+
+// Traits
