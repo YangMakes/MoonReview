@@ -10,6 +10,8 @@ pub fn audit(Request, Array[Assignment]) -> Array[String]
 
 pub fn balanced(Request) -> Result[Plan, String]
 
+pub fn complete(Request, Array[Assignment]) -> Result[Plan, String]
+
 pub fn solve(Request) -> Result[Plan, String]
 
 // Errors
