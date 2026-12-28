@@ -1,5 +1,7 @@
 # MoonReview
 
+[中文操作与验收示例](GUIDE.zh.md) · [Changes](CHANGELOG.md)
+
 A MoonBit library and offline CLI for allocating reviews under capacity and
 conflict constraints. Use pseudonymous IDs. This tool does not anonymize data,
 manage accounts, send assignments, or grade work.
@@ -61,6 +63,8 @@ The solver will never discard a completed review to improve coverage.
 | solve | solve | Maximum number of filled slots |
 | balance | balanced | Same coverage with minimum peak reviewer load |
 | complete | complete | Maximize additional reviews under fixed assignments |
+| rebalance | balanced_complete | Minimize peak total load with completed rows locked |
+| diagnose | diagnose | Explain a shortage using a minimum cut |
 | audit | audit | Independently flag invalid rows and unmet quotas |
 
 Exit 0 indicates full coverage or a clean audit. Exit 1 indicates a partial
@@ -68,6 +72,30 @@ plan or audit findings. Exit 2 indicates invalid arguments, malformed input
 or invalid fixed assignments. Treat a nonempty missing map as a request for
 human intervention. A deficit identifies a gap in this plan, not proof
 that the same paper must be underfilled in every optimum.
+
+## Inspect a shortage or resume an existing batch
+
+```sh
+q=$(cat examples/resume.json)
+locked='[{"reviewer":"a","paper":"x"},{"reviewer":"a","paper":"y"}]'
+plan=$(moon run cmd/main -- rebalance "$q" "$locked")
+moon run cmd/main -- audit "$q" "$plan"
+moon run cmd/main -- diagnose "$(cat examples/bottleneck.json)"
+```
+
+Audit accepts either a row array or a plan object. It recomputes quota
+violations from the rows and ignores the reported missing map. Both resume
+commands require an explicit array of completed rows. Rebalance caps total
+work, including completed reviews, while maximizing coverage first.
+
+Diagnose considers a fresh request without locked rows. It prints null
+(exit 0) or a shortage witness (exit 1). Starting at the sink, walk residual
+edges backwards to identify papers on the sink side of a minimum cut.
+For each reviewer, count the eligible papers in this group and cap that
+count at their capacity. The sum of these limits is the available supply.
+The demand minus supply equals the global unavoidable shortage. A witness
+need not be unique. Demand and shortfall use decimal strings in JSON to
+match MoonBit Int64 serialization.
 
 ## Design and verification
 

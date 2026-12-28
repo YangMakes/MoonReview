@@ -1,0 +1,52 @@
+# MoonReview 操作指南
+
+安装 [MoonBit 工具链](https://www.moonbitlang.com/download/)，在项目根目录运行下列命令。示例使用合成编号。命令行参数可能进入系统进程列表或终端历史，请勿使用真实姓名、学号或联系方式。
+
+## 已经评完两份，第三份派给谁？
+
+在 `examples/resume.json` 中，a 和 b 都能评三份。a 已评完 x 和 y。下面先按原有规则补齐任务，再比较均衡续排结果。
+
+```sh
+q=$(cat examples/resume.json)
+done_rows='[{"reviewer":"a","paper":"x"},{"reviewer":"a","paper":"y"}]'
+moon run cmd/main -- complete "$q" "$done_rows"
+plan=$(moon run cmd/main -- rebalance "$q" "$done_rows")
+echo "$plan"
+moon run cmd/main -- audit "$q" "$plan"
+```
+
+按示例顺序，普通补排把 z 派给 a，两人分别评 3 份和 0 份。均衡续排把 z 派给 b，工作量变为 2 份和 1 份。两种方案都完成全部任务。核验返回 `[]` 表示没有发现违反规则的分配。
+
+- 续排时只传入确实已经完成的记录。程序会锁定这些记录，按原顺序保留在结果开头。
+- 已完成记录若违反当前规则，程序返回出错行号。请先核对名单和回避设置。
+- 核验会根据分配明细重新检查配额，不依赖结果中填写的缺额。核验通过不代表负荷已最优。
+
+## 总名额足够，为什么还缺人？
+
+```sh
+q=$(cat examples/bottleneck.json)
+moon run cmd/main -- diagnose "$q"
+echo $?
+```
+
+预期返回以下数据及退出码 1。
+
+```json
+{"papers":["x","y"],"demand":"2","supply":1,"shortfall":"1","limits":{"a":1,"b":0}}
+```
+
+两份作品 x 和 y 都需要一人。b 是 x 的作者，又在 y 的回避名单上，因此只有 a 能评这两份。a 的上限为 1。增加 b 的容量无法解决问题，可以增加一位合格评审，或在实际允许时提高 a 的上限。z 不受这组限制影响。
+
+诊断只分析原始请求。若缺额来自锁定记录，请查看续排结果的 `missing`。总需求和缺额用十进制字符串表示。这里的缺额是无法避免的最少缺额，具体缺在哪份作品上可能随输入顺序改变。
+
+## 本地验收
+
+```sh
+moon check --deny-warn
+moon build
+moon test
+bash tests/cli.sh
+moon package --list
+```
+
+程序退出码 0 表示完成，1 表示有缺额或核验问题，2 表示输入有误。评审人数与作品数之和最多为 512。编号区分大小写，同一人须始终使用同一个编号。
