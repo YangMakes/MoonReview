@@ -6,6 +6,15 @@ A MoonBit library and offline CLI for allocating reviews under capacity and
 conflict constraints. Use pseudonymous IDs. This tool does not anonymize data,
 manage accounts, send assignments, or grade work.
 
+## Offline demo
+
+Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.3.0/MoonReview.html)
+and open it locally in a modern browser. No server or network access is required.
+The Chinese interface includes four editable examples, lock-aware balancing,
+load charts, explanations for incomplete allocations and JSON export.
+To rebuild and check the offline bundle from a checkout, run
+`python3 demo/build.py && node tests/demo.mjs`.
+
 ## Run from a checkout
 
 Install the [MoonBit toolchain](https://www.moonbitlang.com/download/).
@@ -88,7 +97,10 @@ violations from the rows and ignores the reported missing map. Both resume
 commands require an explicit array of completed rows. Rebalance caps total
 work, including completed reviews, while maximizing coverage first.
 
-Diagnose considers a fresh request without locked rows. It prints null
+Diagnose accepts an optional array of fixed reviews. Run
+`moon run cmd/main -- diagnose "$(cat examples/course.json)" "$(cat examples/fixed.json)"`
+to reproduce a shortage caused by locking a review. The library equivalent
+is `diagnose_remaining`. Without locks, use `diagnose`. It prints null
 (exit 0) or a shortage witness (exit 1). Starting at the sink, walk residual
 edges backwards to identify papers on the sink side of a minimum cut.
 For each reviewer, count the eligible papers in this group and cap that
@@ -100,14 +112,14 @@ match MoonBit Int64 serialization.
 ## Design and verification
 
 The residual graph has source-to-reviewer capacities, unit edges for eligible
-pairs and paper-to-sink demands. Breadth-first search finds augmenting paths.
+pairs and paper-to-sink demands. Dinic builds a level graph by breadth-first search and sends blocking flows using current-arc pointers.
 Each path fills one slot. When no path remains, the residual source cut
 certifies maximum flow. Input order breaks ties deterministically.
 Balance uses binary search on a common capacity ceiling. Raising that ceiling
 cannot reduce maximum coverage. It does not minimize load variance.
 
 For V nodes and F allocated slots, solve uses a dense O(V²) matrix and
-O((F+1)V²) search time after building the eligibility graph. The solver limits
+O(V³ + FV) worst-case search time after building the eligibility graph. The solver limits
 the total number of reviewers and papers to 512. This is intended for small
 batches. The test suite compares all 1,296 two-by-two combinations of
 exclusion masks, capacities and demands in 0..2 against subset enumeration.

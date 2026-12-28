@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.0
+
+- Added a self-contained offline browser demo with workload charts, locked reviews and JSON export.
+- Replaced one-path-at-a-time search with Dinic blocking flows. Equally optimal pairings may change.
+- Extended shortage diagnosis to locked reviews. Existing commands remain compatible.
+- Added a reproducible benchmark. Run `moon build --release && python3 tests/benchmark.py` from the repository root.
+
 ## 0.2.0
 
 - Added balanced completion with fixed reviews and minimum-cut shortage reports.
