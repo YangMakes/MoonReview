@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'">
+<title>MoonReview · 互评分配台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#182849;font:15px/1.6 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:24px}
+header,.line,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{font-size:20px;font-weight:750}header b{background:#254ada;color:white;border-radius:11px;padding:4px 10px;margin-right:10px}
+small,footer,label{color:#52637e;font-size:13px;font-weight:500}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;margin:32px 0 4px}h2{font-size:17px;margin:0}p{margin:4px 0 16px}
+button,select,textarea{font:inherit;border:1px solid #cad3e3;border-radius:8px;background:white;color:inherit;padding:8px 12px}button,select{cursor:pointer}button:hover{background:#eff4ff}button:disabled{opacity:.45;cursor:default}
+#go{background:#244bdb;color:white;border:none;font-weight:600;padding:11px 15px;width:100%}#go:hover{background:#1736ab}
+.grid{display:grid;grid-template-columns: minmax(300px,2fr) minmax(0,3fr);gap:18px;margin:24px 0}
+section{border:1px solid #dfe5ef;border-radius:16px;padding:21px;background:white;min-width:0;box-shadow:0 3px 10px #192e5705}
+textarea{font:13px/1.65 ui-monospace,monospace;background:#f8faff;width:100%;resize:vertical;display:block;margin:5px 0 12px;color:#173676}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.metrics div{background:#f1f5ff;border-radius:10px;padding:12px}.metrics strong{font:650 26px/1.5 system-ui;display:block}
+#msg{white-space:pre-line;border-radius:10px;background:#e4f6ef;color:#136147;padding:12px;margin:16px 0;overflow-wrap:anywhere}#msg.warn{background:#fff3da;color:#844400}
+#loads{margin:10px 0 20px;max-height:180px;overflow:auto}.bar{display:grid;grid-template-columns:25% 1fr 24%;gap:8px;align-items:center;margin:6px 0}.bar span{overflow-wrap:anywhere}.bar span:last-child{text-align:right}
+progress{accent-color:#3458db;width:100%;height:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;table-layout:fixed}td,th{padding:9px 6px;border-bottom:1px solid #e8edf5;overflow-wrap:anywhere}th{background:#f5f7fa;color:#52637e;position:sticky;top:0}article{max-height:246px;overflow:auto;margin-top:12px}
+footer{margin-bottom:24px}summary{cursor:pointer;margin:12px 0}details{font-size:13px;color:#52637e}
+@media(max-width:750px){.grid{grid-template-columns:1fr}main{padding:14px}section{padding:15px}.metrics strong{font-size:21px}}
+</style>
+<main>
+<header><div><b>◒</b>MoonReview</div><small>本地计算　·　MoonReview v0.3.0</small></header>
+<h1>互评分配台</h1><p>先锁定已完成的评审，再尽量分满名额，最后降低个人最高负荷。</p>
+<div class="grid">
+<section>
+<nav><h2>分配规则</h2><select id="preset" aria-label="选择示例">
+<option>课程互评</option><option>回避冲突</option><option>中途续排</option><option>50 人班级</option></select></nav>
+<details><summary>如何修改数据？</summary>reviewers 中的 capacity 为个人上限。papers 中 authors 为作者，blocked 为其他回避人员，need 为所需人数。请使用匿名编号。切换示例将替换输入。</details>
+<label for="req">评审人和作品 · JSON</label><textarea id="req" rows="13" spellcheck="false"></textarea>
+<label for="locks">已完成评审 · 只填确定保留的记录</label><textarea id="locks" rows="3" spellcheck="false"></textarea>
+<button id="go">重新分配并核验</button>
+</section>
+<section>
+<div class="line"><h2>分配结果</h2><button id="save" disabled>导出 JSON ↓</button></div>
+<div id="msg" role="status">正在载入本地算法…</div>
+<div id="results" hidden>
+<div class="metrics"><div><small>已分配</small><strong id="filled"></strong></div><div><small>缺额</small><strong id="gap"></strong></div><div><small>个人最高负荷</small><strong id="peak"></strong></div></div>
+<h2>工作量 <small>已分配 / 上限</small></h2><div id="loads"></div>
+<div class="line"><h2>评审明细</h2><small id="count"></small></div>
+<article><table><thead><tr><th>作品</th><th>评审人</th><th>状态</th></tr></thead><tbody id="rows"></tbody></table></article>
+</div>
+</section></div>
+<footer>所有数据仅在本页内处理，刷新后恢复示例。导出文件包含分配记录和缺额，可作为命令行 audit 的输入。</footer>
+</main>
+<script type="module">
+import {plan} from "./demo.js";
+const $=id=>document.getElementById(id);
+let output;
+const lines=arr=>'[\n'+arr.map(x=>'    '+JSON.stringify(x)).join(',\n')+'\n  ]';
+function sample(){
+  const k=$('preset').selectedIndex;
+  const n=[5,2,2,50][k],quota=[2,3,3,3][k];
+  const reviewers=Array.from({length:n},(_,i)=>({id:'R'+(i+1),capacity:quota}));
+  let papers=reviewers.map(({id},i)=>({id:'P'+(i+1),authors:[id],blocked:[],need:quota}));
+  let fixed=[];
+  if(k===1||k===2){
+    papers=['X','Y','Z'].map(id=>({id,authors:['C'],blocked:[],need:1}));
+    if(k===1){reviewers[0].capacity=1;papers[0].authors=['R2'];papers[1].blocked=['R2']}
+    else fixed=['X','Y'].map(paper=>({reviewer:'R1',paper}));
+  }
+  $('req').value='{\n  "reviewers": '+lines(reviewers)+',\n  "papers": '+lines(papers)+'\n}';
+  $('locks').value=JSON.stringify(fixed);run();
+}
+function message(text,warn=true){$('msg').textContent=text;$('msg').className=warn?'warn':''}
+function reset(){output=null;$('save').disabled=true;$('results').hidden=true;message('输入已修改，请重新分配。')}
+function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+function run(){
+  reset();
+  const raw=plan($('req').value,$('locks').value);
+  if(!raw.startsWith('{')){message('请检查输入格式、编号和已完成记录。\n'+raw);return}
+  const {plan:result,reason,issues}=JSON.parse(raw);
+  const {reviewers}=JSON.parse($('req').value),fixed=JSON.parse($('locks').value);
+  const loads=new Map(reviewers.map(r=>[r.id,0]));
+  const rows=$('rows');rows.replaceChildren();
+  result.assignments.forEach(({reviewer,paper},i)=>{
+    loads.set(reviewer,loads.get(reviewer)+1);
+    const tr=add(rows,'tr','');
+    for(const value of [paper,reviewer,i<fixed.length?'已锁定':'新分配'])add(tr,'td',value);
+  });
+  $('filled').textContent=result.assignments.length;
+  $('gap').textContent=reason?.shortfall??0;
+  $('peak').textContent=Math.max(0,...loads.values());
+  $('count').textContent='已锁定 '+fixed.length+' 条';
+  const bars=$('loads');bars.replaceChildren();
+  for(const r of reviewers){
+    const row=add(bars,'div','');row.className='bar';add(row,'span',r.id);
+    const bar=add(row,'progress','');bar.max=r.capacity||1;bar.value=loads.get(r.id);
+    add(row,'span',bar.value+' / '+r.capacity);
+  }
+  if(reason)message('仍缺 '+reason.shortfall+' 个评审名额。作品 '+reason.papers.join('、')+' 剩余需求为 '+reason.demand+'，合格评审最多还能承担 '+reason.supply+' 份。\n本次缺额：'+Object.entries(result.missing).map(([p,v])=>p+' × '+v).join('，'));
+  else if(issues.length)message(issues.join('\n'));
+  else message('已全部分配，独立核验通过。',false);
+  output=result;$('results').hidden=false;$('save').disabled=false;
+}
+$('preset').onchange=sample;$('go').onclick=run;
+$('req').oninput=$('locks').oninput=reset;
+$('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:'application/json'}));
+  a.download='moonreview-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+sample();
+</script></html>

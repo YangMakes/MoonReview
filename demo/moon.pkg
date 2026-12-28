@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/json",
+  "YangMakes/moonreview" @review,
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

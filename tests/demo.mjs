@@ -1,0 +1,15 @@
+import {strict as assert} from 'node:assert';
+import {readFileSync} from 'node:fs';
+const html = readFileSync('_build/MoonReview.html','utf8');
+const {plan} = await import(html.match(/from "(data:text\/javascript;base64,[^"]+)"/)[1]);
+const example = name => readFileSync('examples/'+name+'.json','utf8');
+const full = JSON.parse(plan(example('course'),'[]'));
+assert.equal(full.reason,null);
+assert.deepEqual(full.issues,[]);
+const conflict = JSON.parse(plan(example('bottleneck'),'[]'));
+assert.deepEqual(conflict.reason.papers,['x','y']);
+assert.equal(conflict.reason.shortfall,'1');
+const locked = JSON.parse(plan(example('course'),example('fixed')));
+assert.deepEqual(locked.reason.papers,['y']);
+assert.equal(plan('{','[]'),'Invalid JSON');
+console.log('Offline bundle verified');

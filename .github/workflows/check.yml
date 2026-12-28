@@ -16,4 +16,5 @@ jobs:
       - run: moon build
       - run: moon test
       - run: bash tests/cli.sh
+      - run: python3 demo/build.py && node tests/demo.mjs
       - run: moon info && moon fmt && git diff --exit-code
