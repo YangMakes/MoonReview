@@ -74,24 +74,42 @@ fn maximum_flow(q : Request) -> Result[Array[Array[Int32]], String] {
   if q.validate() is Some(err) {
     return Err(err)
   }
+  let graph = match network(q) {
+    Ok(g) => g
+    Err(e) => return Err(e)
+  }
+  fill_flow(graph)
+  Ok(graph)
+}
+
+///|
+/// Caller validates the request before building a graph.
+fn network(q : Request) -> Result[Array[Array[Int32]], String] {
   let base = 1 + q.reviewers.length()
   let end = base + q.papers.length()
   if end > 513 {
     return Err("at most 512 reviewers and papers combined")
   }
   let graph = Array::makei(end + 1, _ => Array::make(end + 1, 0))
+  let ids : Map[String, Int32] = Map([])
   for i, r in q.reviewers {
+    ids[r.id] = i + 1
     graph[0][i + 1] = r.capacity
-    for j, p in q.papers {
-      if p.allows(r.id) {
-        graph[i + 1][base + j] = 1
-      }
+    for j in 0..<q.papers.length() {
+      graph[i + 1][base + j] = 1
     }
   }
   for j, p in q.papers {
+    for author in p.authors {
+      if ids.get(author) is Some(i) {
+        graph[i][base + j] = 0
+      }
+    }
+    for blocked in p.blocked {
+      graph[ids[blocked]][base + j] = 0
+    }
     graph[base + j][end] = p.need
   }
-  fill_flow(graph)
   Ok(graph)
 }
 
