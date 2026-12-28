@@ -15,3 +15,17 @@ assert.match(result,/"001","","待补","1"/);
 assert.throws(()=>readRules(result));
 assert.throws(()=>writePlan({assignments:[],missing:{'=1':1}},0));
 console.log('CSV round trips and rejection checks passed');
+
+// Exercise the actual offline bundle, including MoonBit's eligibility rules.
+const {readFileSync}=await import('node:fs');
+const html=readFileSync('_build/MoonReview.html','utf8');
+const modules=[...html.matchAll(/from "(data:text\/javascript;base64,[^"]+)"/g)];
+const {plan}=await import(modules[0][1]);
+const csv=await import(modules[1][1]);
+const example=csv.readRules(readFileSync('examples/rules.csv','utf8'));
+const response=JSON.parse(plan(JSON.stringify(example.request),JSON.stringify(example.fixed)));
+assert.deepEqual(response.issues,[]);
+assert.equal(response.plan.assignments.length,5);
+assert.deepEqual(response.plan.assignments[0],example.fixed[0]);
+assert.match(csv.writePlan(response.plan,1),/"作品B","评审丙","新分配"/);
+console.log('Bundled CSV example passed');

@@ -8,12 +8,23 @@ manage accounts, send assignments, or grade work.
 
 ## Offline demo
 
-Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.4.0/MoonReview.html)
+Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.5.0/MoonReview.html)
 and open it locally in a modern browser. No server or network access is required.
 The Chinese interface includes five editable examples, lock-aware balancing,
 load charts, explanations for incomplete allocations and JSON export.
 To rebuild and check the offline bundle from a checkout, run
 `python3 demo/build.py && node tests/demo.mjs`.
+
+### Editable tables and CSV
+
+Edit reviewers, papers and completed rows without writing JSON. Use the
+[UTF-8 template](examples/rules.csv) or download the current rules. The seven
+columns have a fixed order. Separate author and exclusion IDs with a vertical
+bar. Import identifier columns as text in spreadsheet apps and use pseudonyms.
+CSV import replaces the current input only after validation. Result CSVs
+separate locked, new and missing rows. They cannot be imported as locks.
+See the [Chinese guide](GUIDE.zh.md) for the column mapping. CSV and table
+editing are browser features. The CLI continues to use JSON.
 
 ## Run from a checkout
 

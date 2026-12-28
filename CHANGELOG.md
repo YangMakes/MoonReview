@@ -1,5 +1,11 @@
 # Changes
 
+## 0.5.0
+
+- Added editable tables with linked identifier changes in the offline demo.
+- Import UTF-8 rules, download reusable templates and export review results in CSV.
+- Validate CSV structure and review constraints before replacing any active batch.
+
 ## 0.4.0
 
 - Balance and rebalance now minimize squared load after maximizing coverage and minimizing peak load. Equal-cost pairings may change.
