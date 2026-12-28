@@ -14,6 +14,8 @@ pub fn balanced_complete(Request, Array[Assignment]) -> Result[Plan, String]
 
 pub fn complete(Request, Array[Assignment]) -> Result[Plan, String]
 
+pub fn diagnose(Request) -> Result[Bottleneck?, String]
+
 pub fn solve(Request) -> Result[Plan, String]
 
 // Errors
@@ -23,6 +25,15 @@ pub fn solve(Request) -> Result[Plan, String]
 pub(all) struct Assignment {
   reviewer : String
   paper : String
+}
+
+#derive(@json.ToJson)
+pub(all) struct Bottleneck {
+  papers : Array[String]
+  demand : Int64
+  supply : Int32
+  shortfall : Int64
+  limits : Map[String, Int32]
 }
 
 #derive(@json.FromJson, @json.ToJson)

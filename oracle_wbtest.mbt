@@ -48,6 +48,16 @@ test "all 1296 two-by-two exclusion and quota combinations" {
           p.assignments.filter(row => row.reviewer == id).length() <= peak,
         )
       }
+      let gap = need[0] + need[1] - best
+      match diagnose(q) {
+        Ok(None) => assert_eq(gap, 0)
+        Ok(Some(b)) => {
+          assert_true(gap > 0)
+          assert_eq(b.shortfall, gap.to_int64())
+          assert_eq(b.demand - b.supply.to_int64(), b.shortfall)
+        }
+        Err(_) => fail("unexpected diagnosis failure")
+      }
       if best == need[0] + need[1] {
         assert_true(audit(q, p.assignments).is_empty())
       }

@@ -1,0 +1,8 @@
+{
+  "reviewers": [{"id":"a","capacity":1},{"id":"b","capacity":3}],
+  "papers": [
+    {"id":"x","authors":["b"],"blocked":[],"need":1},
+    {"id":"y","authors":["c"],"blocked":["b"],"need":1},
+    {"id":"z","authors":["c"],"blocked":[],"need":1}
+  ]
+}

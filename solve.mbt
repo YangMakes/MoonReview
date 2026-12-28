@@ -43,6 +43,14 @@ fn augment(res : Array[Array[Int32]]) -> Bool {
 
 ///|
 pub fn solve(q : Request) -> Result[Plan, String] {
+  match maximum_flow(q) {
+    Err(e) => Err(e)
+    Ok(graph) => Ok(extract_plan(q, graph))
+  }
+}
+
+///|
+fn maximum_flow(q : Request) -> Result[Array[Array[Int32]], String] {
   if q.validate() is Some(err) {
     return Err(err)
   }
@@ -66,6 +74,13 @@ pub fn solve(q : Request) -> Result[Plan, String] {
   while augment(graph) {
     ()
   }
+  Ok(graph)
+}
+
+///|
+fn extract_plan(q : Request, graph : Array[Array[Int32]]) -> Plan {
+  let base = 1 + q.reviewers.length()
+  let end = base + q.papers.length()
   let assignments : Array[Assignment] = []
   let missing : Map[String, Int32] = Map([])
   for j, p in q.papers {
@@ -78,5 +93,5 @@ pub fn solve(q : Request) -> Result[Plan, String] {
       missing[p.id] = graph[base + j][end]
     }
   }
-  Ok({ assignments, missing, })
+  { assignments, missing, }
 }
