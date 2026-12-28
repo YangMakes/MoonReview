@@ -7,6 +7,8 @@ root = Path(__file__).resolve().parents[1]
 subprocess.run(["moon", "build", "--target", "js", "--release"], cwd=root, check=True)
 module = (root / "_build/js/release/build/demo/demo.js").read_bytes()
 page = (root / "demo/index.html").read_text()
+csv = (root / "demo/csv.mjs").read_bytes()
+page = page.replace("./csv.mjs", "data:text/javascript;base64," + b64encode(csv).decode())
 (root / "_build/MoonReview.html").write_text(
     page.replace("./demo.js", "data:text/javascript;base64," + b64encode(module).decode())
 )
