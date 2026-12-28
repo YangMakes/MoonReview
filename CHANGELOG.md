@@ -1,5 +1,11 @@
 # Changes
 
+## 0.4.0
+
+- Balance and rebalance now minimize squared load after maximizing coverage and minimizing peak load. Equal-cost pairings may change.
+- Reuse residual storage, index reviewer exclusions and batch feasible capacity tiers.
+- Added an offline load distribution view, a fairness example and 2,000 exact cross-checks.
+
 ## 0.3.0
 
 - Added a self-contained offline browser demo with workload charts, locked reviews and JSON export.

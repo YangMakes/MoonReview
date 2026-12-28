@@ -23,12 +23,12 @@ footer{margin-bottom:24px}summary{cursor:pointer;margin:12px 0}details{font-size
 @media(max-width:750px){.grid{grid-template-columns:1fr}main{padding:14px}section{padding:15px}.metrics strong{font-size:21px}}
 </style>
 <main>
-<header><div><b>◒</b>MoonReview</div><small>本地计算　·　MoonReview v0.3.0</small></header>
-<h1>互评分配台</h1><p>先锁定已完成的评审，再尽量分满名额，最后降低个人最高负荷。</p>
+<header><div><b>◒</b>MoonReview</div><small>本地计算　·　MoonReview v0.4.0</small></header>
+<h1>互评分配台</h1><p>先锁定已完成的评审，尽量分满名额，再降低最高负荷，让同一峰值下的任务更均匀。</p>
 <div class="grid">
 <section>
 <nav><h2>分配规则</h2><select id="preset" aria-label="选择示例">
-<option>课程互评</option><option>回避冲突</option><option>中途续排</option><option>50 人班级</option></select></nav>
+<option>课程互评</option><option>回避冲突</option><option>中途续排</option><option>50 人班级</option><option>四份任务，三位评审</option></select></nav>
 <details><summary>如何修改数据？</summary>reviewers 中的 capacity 为个人上限。papers 中 authors 为作者，blocked 为其他回避人员，need 为所需人数。请使用匿名编号。切换示例将替换输入。</details>
 <label for="req">评审人和作品 · JSON</label><textarea id="req" rows="13" spellcheck="false"></textarea>
 <label for="locks">已完成评审 · 只填确定保留的记录</label><textarea id="locks" rows="3" spellcheck="false"></textarea>
@@ -40,6 +40,7 @@ footer{margin-bottom:24px}summary{cursor:pointer;margin:12px 0}details{font-size
 <div id="results" hidden>
 <div class="metrics"><div><small>已分配</small><strong id="filled"></strong></div><div><small>缺额</small><strong id="gap"></strong></div><div><small>个人最高负荷</small><strong id="peak"></strong></div></div>
 <h2>工作量 <small>已分配 / 上限</small></h2><div id="loads"></div>
+<details open><summary>负荷分布</summary><p id="spread"></p></details>
 <div class="line"><h2>评审明细</h2><small id="count"></small></div>
 <article><table><thead><tr><th>作品</th><th>评审人</th><th>状态</th></tr></thead><tbody id="rows"></tbody></table></article>
 </div>
@@ -53,9 +54,10 @@ let output;
 const lines=arr=>'[\n'+arr.map(x=>'    '+JSON.stringify(x)).join(',\n')+'\n  ]';
 function sample(){
   const k=$('preset').selectedIndex;
-  const n=[5,2,2,50][k],quota=[2,3,3,3][k];
+  const n=[5,2,2,50,3][k],quota=[2,3,3,3,2][k];
   const reviewers=Array.from({length:n},(_,i)=>({id:'R'+(i+1),capacity:quota}));
   let papers=reviewers.map(({id},i)=>({id:'P'+(i+1),authors:[id],blocked:[],need:quota}));
+  if(k===4)papers=['W','X','Y','Z'].map(id=>({id,authors:['C'],blocked:[],need:1}));
   let fixed=[];
   if(k===1||k===2){
     papers=['X','Y','Z'].map(id=>({id,authors:['C'],blocked:[],need:1}));
@@ -85,6 +87,10 @@ function run(){
   $('gap').textContent=reason?.shortfall??0;
   $('peak').textContent=Math.max(0,...loads.values());
   $('count').textContent='已锁定 '+fixed.length+' 条';
+  const frequency=new Map();
+  for(const value of loads.values())frequency.set(value,(frequency.get(value)||0)+1);
+  const hist=[...frequency].sort((a,b)=>a[0]-b[0]).map(([v,n])=>n+' 人'+(n===1?'评':'各评')+v+' 份');
+  $('spread').textContent=hist.join('　·　')||'未设置评审人';
   const bars=$('loads');bars.replaceChildren();
   for(const r of reviewers){
     const row=add(bars,'div','');row.className='bar';add(row,'span',r.id);

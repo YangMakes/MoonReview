@@ -8,9 +8,9 @@ manage accounts, send assignments, or grade work.
 
 ## Offline demo
 
-Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.3.0/MoonReview.html)
+Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.4.0/MoonReview.html)
 and open it locally in a modern browser. No server or network access is required.
-The Chinese interface includes four editable examples, lock-aware balancing,
+The Chinese interface includes five editable examples, lock-aware balancing,
 load charts, explanations for incomplete allocations and JSON export.
 To rebuild and check the offline bundle from a checkout, run
 `python3 demo/build.py && node tests/demo.mjs`.
@@ -115,8 +115,22 @@ The residual graph has source-to-reviewer capacities, unit edges for eligible
 pairs and paper-to-sink demands. Dinic builds a level graph by breadth-first search and sends blocking flows using current-arc pointers.
 Each path fills one slot. When no path remains, the residual source cut
 certifies maximum flow. Input order breaks ties deterministically.
-Balance uses binary search on a common capacity ceiling. Raising that ceiling
-cannot reduce maximum coverage. It does not minimize load variance.
+Balance maximizes coverage first, then minimizes peak load and the
+sum of squared loads, including completed work. At a fixed total, minimizing
+the latter also minimizes variance. This treats each review as one unit,
+regardless of the reviewer's capacity or the paper's difficulty.
+
+The solver exposes the next unit of reviewer capacity in increasing order
+of total load. The marginal cost of unit k is 2k−1. Each tier exhausts all
+augmenting paths before the next opens. No path revisits the source, so
+earlier units stay used. Since flow at every prefix reaches its upper bound,
+the final plan uses as many cheap units as possible. A batch of tiers can be
+opened together when every offered slot fills. Otherwise the solver restores
+the graph and replays the individual tiers. This can take more flow phases on
+heavily constrained inputs. Equally optimal assignments can change between versions.
+
+Run `python3 demo/build.py && node tests/fairness.mjs` to compare all three
+objectives against exhaustive subset enumeration for 2,000 seeded cases.
 
 For V nodes and F allocated slots, solve uses a dense O(V²) matrix and
 O(V³ + FV) worst-case search time after building the eligibility graph. The solver limits

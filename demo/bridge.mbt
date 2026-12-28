@@ -19,9 +19,13 @@ fn evaluate(request : String, locks : String) -> String raise {
     Ok(p) => p
     Err(e) => return e
   }
-  let shortage = match @review.diagnose_remaining(q, rows) {
-    Ok(b) => b
-    Err(e) => return e
+  let shortage = if result.missing.is_empty() {
+    None
+  } else {
+    match @review.diagnose_remaining(q, rows) {
+      Ok(b) => b
+      Err(e) => return e
+    }
   }
   let issues = @review.audit(q, result.assignments)
   let data : Json = {
