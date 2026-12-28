@@ -1,6 +1,6 @@
 ///|
 fn run(args : Array[String]) -> Int32 raise {
-  let usage = "moonreview solve|balance REQUEST_JSON or audit|complete REQUEST_JSON ROWS_JSON"
+  let usage = "moonreview solve|balance REQUEST_JSON or audit|complete|rebalance REQUEST_JSON ROWS_JSON"
   if args.length() < 3 {
     println(usage)
     return 2
@@ -11,7 +11,7 @@ fn run(args : Array[String]) -> Int32 raise {
   let plan = match (args[1], args.length()) {
     ("solve", 3) => @review.solve(q)
     ("balance", 3) => @review.balanced(q)
-    ("audit", 4) | ("complete", 4) => {
+    ("audit", 4) | ("complete", 4) | ("rebalance", 4) => {
       let rows : Array[@review.Assignment] = @json.from_json(
         @json.parse(args[3], reject_duplicate_keys=true),
       )
@@ -20,7 +20,11 @@ fn run(args : Array[String]) -> Int32 raise {
         println(@json.ToJson::to_json(issues).stringify())
         return if issues.is_empty() { 0 } else { 1 }
       }
-      @review.complete(q, rows)
+      if args[1] == "rebalance" {
+        @review.balanced_complete(q, rows)
+      } else {
+        @review.complete(q, rows)
+      }
     }
     _ => {
       println(usage)

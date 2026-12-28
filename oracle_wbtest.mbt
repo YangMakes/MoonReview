@@ -54,3 +54,55 @@ test "all 1296 two-by-two exclusion and quota combinations" {
     }
   }
 }
+
+///|
+/// Each feasible subset is both a possible lock set and a candidate final plan.
+test "every valid lock set on three papers with two reviewers" {
+  let r : Reviewer = { id: "a", capacity: 3, }
+  let p : Paper = { id: "x", authors: ["external"], blocked: [], need: 1, }
+  let q : Request = {
+    reviewers: [r, { id: "b", capacity: 2, }],
+    papers: [p, { ..p, id: "y", }, { ..p, id: "z", need: 2, }],
+  }
+  let valid : Array[(Int32, Array[Assignment], Int32)] = []
+  for mask in 0..<64 {
+    let rows : Array[Assignment] = []
+    let loads = [0, 0]
+    let demand = [1, 1, 2]
+    for k in 0..<6 {
+      if (mask & (1 << k)) != 0 {
+        loads[k % 2] += 1
+        demand[k / 2] -= 1
+        rows.push({
+          reviewer: q.reviewers[k % 2].id,
+          paper: q.papers[k / 2].id,
+        })
+      }
+    }
+    if loads[1] <= 2 && demand.all(x => x >= 0) {
+      valid.push(
+        (mask, rows, if loads[0] > loads[1] { loads[0] } else { loads[1] }),
+      )
+    }
+  }
+  for (locked, rows, _) in valid {
+    let mut count = 0
+    let mut peak = 0
+    for (mask, candidate, cost) in valid {
+      if (mask & locked) == locked &&
+        (
+          candidate.length() > count ||
+          (candidate.length() == count && cost < peak)
+        ) {
+        count = candidate.length()
+        peak = cost
+      }
+    }
+    guard balanced_complete(q, rows) is Ok(plan) else { fail("valid lock set") }
+    assert_eq(plan.assignments.length(), count)
+    assert_eq(peak_load(plan.assignments), peak)
+    for i, row in rows {
+      assert_true(plan.assignments[i] == row)
+    }
+  }
+}
