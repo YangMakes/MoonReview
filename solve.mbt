@@ -13,32 +13,52 @@ pub(all) struct Plan {
 }
 
 ///|
-/// Augment by a shortest residual path. Reverse arcs let us revise earlier choices.
-fn augment(res : Array[Array[Int32]]) -> Bool {
-  let end = res.length() - 1
-  let prev = Array::make(end + 1, -1)
-  prev[0] = 0
-  let queue = [0]
-  for i = 0; i < queue.length(); i = i + 1 {
-    let u = queue[i]
-    for v, capacity in res[u] {
-      if capacity > 0 && prev[v] < 0 {
-        prev[v] = u
-        if v == end {
-          let mut node = end
-          while node != 0 {
-            let parent = prev[node]
-            res[parent][node] -= 1
-            res[node][parent] += 1
-            node = parent
-          }
-          return true
+/// Dinic level graph. Every source-sink path has a unit reviewer-paper
+/// edge, so each successful traversal sends exactly one review.
+fn fill_flow(res : Array[Array[Int32]]) -> Unit {
+  let n = res.length()
+  let sink = n - 1
+  while true {
+    let level = Array::make(n, -1)
+    level[0] = 0
+    let queue = [0]
+    for i = 0; i < queue.length(); i = i + 1 {
+      let u = queue[i]
+      if u == sink {
+        break
+      }
+      for v, cap in res[u] {
+        if cap > 0 && level[v] < 0 {
+          level[v] = level[u] + 1
+          queue.push(v)
         }
-        queue.push(v)
       }
     }
+    if level[sink] < 0 {
+      return
+    }
+    // Reverse edges point to lower levels. Once exhausted an arc can
+    // be skipped for the remainder of this phase.
+    let next = Array::make(n, 0)
+    fn send(u : Int32) -> Bool {
+      if u == sink {
+        return true
+      }
+      while next[u] < n {
+        let v = next[u]
+        if res[u][v] > 0 && level[v] == level[u] + 1 && send(v) {
+          res[u][v] -= 1
+          res[v][u] += 1
+          return true
+        }
+        next[u] += 1
+      }
+      false
+    }
+    while send(0) {
+      ()
+    }
   }
-  false
 }
 
 ///|
@@ -71,9 +91,7 @@ fn maximum_flow(q : Request) -> Result[Array[Array[Int32]], String] {
   for j, p in q.papers {
     graph[base + j][end] = p.need
   }
-  while augment(graph) {
-    ()
-  }
+  fill_flow(graph)
   Ok(graph)
 }
 
