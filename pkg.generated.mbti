@@ -16,6 +16,8 @@ pub fn complete(Request, Array[Assignment]) -> Result[Plan, String]
 
 pub fn diagnose(Request) -> Result[Bottleneck?, String]
 
+pub fn diagnose_remaining(Request, Array[Assignment]) -> Result[Bottleneck?, String]
+
 pub fn solve(Request) -> Result[Plan, String]
 
 // Errors

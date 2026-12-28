@@ -1,6 +1,6 @@
 ///|
 fn run(args : Array[String]) -> Int32 raise {
-  let usage = "moonreview solve|balance|diagnose REQUEST_JSON or audit|complete|rebalance REQUEST_JSON ROWS_JSON"
+  let usage = "moonreview solve|balance REQUEST_JSON or diagnose REQUEST_JSON [ROWS_JSON] or audit|complete|rebalance REQUEST_JSON ROWS_JSON"
   if args.length() == 2 && (args[1] == "--help" || args[1] == "-h") {
     println(usage)
     println(
@@ -16,8 +16,16 @@ fn run(args : Array[String]) -> Int32 raise {
   let q : @review.Request = @json.from_json(
     @json.parse(args[2], reject_duplicate_keys=true),
   )
-  if args[1] == "diagnose" && args.length() == 3 {
-    match @review.diagnose(q) {
+  if args[1] == "diagnose" && args.length() <= 4 {
+    let result = if args.length() == 4 {
+      let fixed : Array[@review.Assignment] = @json.from_json(
+        @json.parse(args[3], reject_duplicate_keys=true),
+      )
+      @review.diagnose_remaining(q, fixed)
+    } else {
+      @review.diagnose(q)
+    }
+    match result {
       Err(e) => {
         println(e)
         return 2

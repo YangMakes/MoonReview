@@ -1,6 +1,22 @@
 ///|
 /// Complete a partially reviewed batch without disturbing completed reviews.
 pub fn complete(q : Request, fixed : Array[Assignment]) -> Result[Plan, String] {
+  let rest = match remaining_request(q, fixed) {
+    Ok(r) => r
+    Err(e) => return Err(e)
+  }
+  match solve(rest) {
+    Err(e) => Err(e)
+    Ok(plan) => Ok({ ..plan, assignments: [..fixed, ..plan.assignments], })
+  }
+}
+
+///|
+/// Reduce a locked batch once, so planning and diagnosis enforce identical constraints.
+fn remaining_request(
+  q : Request,
+  fixed : Array[Assignment],
+) -> Result[Request, String] {
   if q.validate() is Some(err) {
     return Err(err)
   }
@@ -34,8 +50,5 @@ pub fn complete(q : Request, fixed : Array[Assignment]) -> Result[Plan, String] 
     need: p.need - done[p.id].length(),
     blocked: [..p.blocked, ..done[p.id]],
   })
-  match solve({ reviewers, papers, }) {
-    Err(e) => Err(e)
-    Ok(plan) => Ok({ ..plan, assignments: [..fixed, ..plan.assignments], })
-  }
+  Ok({ reviewers, papers, })
 }

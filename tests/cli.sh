@@ -32,4 +32,7 @@ run_case 0 '[]' audit "$resume" "$plan"
 run_case 1 'demand mismatch' audit "$q" '{"assignments":[],"missing":{}}'
 run_case 2 'Invalid JSON' rebalance "$resume" "$plan"
 run_case 1 '"missing":{"y":1}' rebalance "$q" "$fixed"
-echo "17 CLI checks passed"
+run_case 1 '"papers":["y"],"demand":"1","supply":0' diagnose "$q" "$fixed"
+run_case 2 'invalid fixed' diagnose "$q" '[{"reviewer":"b","paper":"y"}]'
+run_case 0 'null' diagnose "$resume" "$locked"
+echo "20 CLI checks passed"

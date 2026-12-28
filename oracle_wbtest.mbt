@@ -111,6 +111,11 @@ test "every valid lock set on three papers with two reviewers" {
     guard balanced_complete(q, rows) is Ok(plan) else { fail("valid lock set") }
     assert_eq(plan.assignments.length(), count)
     assert_eq(peak_load(plan.assignments), peak)
+    match diagnose_remaining(q, rows) {
+      Ok(None) => assert_eq(count, 4)
+      Ok(Some(b)) => assert_eq(b.shortfall, (4 - count).to_int64())
+      Err(_) => fail("valid locks rejected")
+    }
     for i, row in rows {
       assert_true(plan.assignments[i] == row)
     }

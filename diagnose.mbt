@@ -68,3 +68,15 @@ pub fn diagnose(q : Request) -> Result[Bottleneck?, String] {
     }),
   )
 }
+
+///|
+/// Diagnose only outstanding demand after accounting for completed reviews.
+pub fn diagnose_remaining(
+  q : Request,
+  fixed : Array[Assignment],
+) -> Result[Bottleneck?, String] {
+  match remaining_request(q, fixed) {
+    Err(e) => Err(e)
+    Ok(rest) => diagnose(rest)
+  }
+}
