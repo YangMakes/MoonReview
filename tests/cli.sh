@@ -20,4 +20,16 @@ run_case 1 'demand mismatch' audit "$q" "$fixed"
 run_case 2 'Invalid JSON' solve '{"reviewers":[],"reviewers":[],"papers":[]}'
 run_case 2 'Invalid JSON' solve '{}'
 run_case 2 'invalid fixed' complete "$q" '[{"reviewer":"b","paper":"y"}]'
-echo "8 CLI checks passed"
+run_case 0 'Exit 0' --help
+run_case 0 'null' diagnose "$q"
+run_case 1 '"papers":["x","y"],"demand":"2","supply":1,"shortfall":"1"' diagnose "$(cat examples/bottleneck.json)"
+run_case 2 'invalid reviewer' diagnose '{"reviewers":[{"id":"a","capacity":-1}],"papers":[]}'
+resume=$(cat examples/resume.json)
+locked='[{"reviewer":"a","paper":"x"},{"reviewer":"a","paper":"y"}]'
+run_case 0 '"reviewer":"b","paper":"z"' rebalance "$resume" "$locked"
+plan=$(moon run cmd/main -- rebalance "$resume" "$locked")
+run_case 0 '[]' audit "$resume" "$plan"
+run_case 1 'demand mismatch' audit "$q" '{"assignments":[],"missing":{}}'
+run_case 2 'Invalid JSON' rebalance "$resume" "$plan"
+run_case 1 '"missing":{"y":1}' rebalance "$q" "$fixed"
+echo "17 CLI checks passed"

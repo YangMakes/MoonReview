@@ -1,6 +1,14 @@
 ///|
 fn run(args : Array[String]) -> Int32 raise {
   let usage = "moonreview solve|balance|diagnose REQUEST_JSON or audit|complete|rebalance REQUEST_JSON ROWS_JSON"
+  if args.length() == 2 && (args[1] == "--help" || args[1] == "-h") {
+    println(usage)
+    println(
+      "audit also accepts a full solver result. complete and rebalance lock every supplied row.",
+    )
+    println("Exit 0: complete, 1: shortage or audit issues, 2: invalid input.")
+    return 0
+  }
   if args.length() < 3 {
     println(usage)
     return 2
@@ -28,9 +36,14 @@ fn run(args : Array[String]) -> Int32 raise {
     ("solve", 3) => @review.solve(q)
     ("balance", 3) => @review.balanced(q)
     ("audit", 4) | ("complete", 4) | ("rebalance", 4) => {
-      let rows : Array[@review.Assignment] = @json.from_json(
-        @json.parse(args[3], reject_duplicate_keys=true),
-      )
+      let raw = @json.parse(args[3], reject_duplicate_keys=true)
+      // Only audit accepts a full plan. Never lock a tentative plan by accident.
+      let payload = match raw {
+        Object(fields) if args[1] == "audit" && fields.contains("assignments") =>
+          fields["assignments"]
+        _ => raw
+      }
+      let rows : Array[@review.Assignment] = @json.from_json(payload)
       if args[1] == "audit" {
         let issues = @review.audit(q, rows)
         println(@json.ToJson::to_json(issues).stringify())
