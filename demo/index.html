@@ -4,40 +4,40 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'">
 <title>MoonReview · 互评分配台</title>
 <style>/* workspace */</style>
-<header><div><div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#9ce2cd"/><circle cx="28" cy="13" r="14" fill="#10383d"/><path d="m17 17 5 5 11-12" fill="none" stroke="#ffcf85" stroke-linecap="round" stroke-width="4"/></svg>MoonReview</div><small>本地离线运行　 /　 v0.6.0</small></div></header>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#22221f"/><path fill="#ffb319" d="M20 2a18 18 0 0 1 0 36 9 18 0 0 0 0-36Z"/></svg>MoonReview</div>
+<nav><button id="upload">导入规则</button><button id="template">保存规则</button><input type="file" hidden id="file" accept=".csv,text/csv">
+<button id="save" disabled>导出 JSON</button><button id="report" disabled>导出 CSV <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg></button></nav></header>
 <main>
-<div class="hero"><div><h1>互评分配台</h1><p>保留已完成的评审，尽量配满并均衡负荷。</p></div>
-<div class="tools"><select id="preset" aria-label="切换示例"><option>课程互评</option><option>回避冲突</option><option>中途续排</option><option>50 人班级</option><option>四份任务，三位评审</option><option disabled>自定义规则</option></select>
-<button id="upload">↑ 导入规则</button><button id="template">↓ 保存规则 CSV</button><input type="file" hidden id="file" accept=".csv,text/csv"></div></div>
-<div class="jump"><a href="#rules">编辑规则</a><a href="#summary">查看结果 ↓</a></div>
-<div class="grid">
-<section id="rules">
-<div class="line"><h2><span class="step">01</span>分配规则</h2><button id="undo" disabled>↶ 还原上次分配</button></div>
-<div id="tabs"><button>评审人</button><button>作品</button><button>已完成</button><button>JSON</button></div>
-<div id="editor"><small id="help"></small><div id="scroller"><table id="grid"></table></div><button id="append"></button></div>
-<div id="advanced" hidden>
-<label for="req">评审人和作品 · JSON</label><textarea id="req" rows="13" spellcheck="false"></textarea>
-<label for="locks">已完成评审</label><textarea id="locks" rows="3" spellcheck="false"></textarea>
-</div><button id="go">重新分配并核验 <span>→</span></button>
-<p id="notice" role="alert"></p>
-<details><summary>如何导入名单和保存进度？</summary>先保存当前规则 CSV 作为模板，将编号列按文本编辑，保留表头，另存为 UTF-8 CSV。成功导入或切换示例会替换输入。保存规则可保留已完成记录，结果 CSV 仅供查阅。请使用匿名编号。</details>
-</section>
-<section id="summary">
-<div class="line"><h2><span class="step">02</span>分配结果</h2><div class="tools"><button id="save" disabled>JSON</button><button id="report" disabled>↓ 导出结果 CSV</button></div></div>
-<div id="msg" role="status">正在载入本地算法…</div>
+<div class="hero"><div class="title"><h1 id="title">课程互评</h1><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg><select id="preset" aria-label="切换示例"><option>课程互评</option><option>回避冲突</option><option>中途续排</option><option>50 人班级</option><option>四份任务，三位评审</option><option disabled>自定义规则</option></select></div><span id="totals"></span><a href="#rules">编辑名单 ↓</a></div>
+<div class="grid"><section id="summary">
+<div class="line"><div class="switch"><button id="asMatrix" aria-pressed="true">分配表</button><button id="asList" aria-pressed="false">任务清单</button></div><small id="lockCount"></small></div>
+<div id="msg" role="status">正在载入…</div>
 <div id="results" hidden>
-<div class="metrics"><div class="circle" id="ring"><b><span id="ratio"></span><small>覆盖率</small></b></div><div><small>已分配</small><strong id="filled"></strong></div><div><small>待补名额</small><strong id="gap"></strong></div><div><small>最高负荷</small><strong id="peak"></strong></div></div>
-<div class="line"><h2>评审工作量</h2><small>点击筛选明细　·　已分配 / 上限</small></div><div id="loads"></div><p id="spread"></p>
-<div id="detail"><div class="line"><h2>评审明细 <small id="lockCount"></small></h2><div class="switch"><button id="asList" aria-pressed="true">列表</button><button id="asMatrix" aria-pressed="false">分配矩阵</button></div></div>
+<div id="detail">
+<div id="matrixView"><div id="matrix"></div>
+<div id="legend"><span><i></i>待评</span><span><i>✓</i>已完成</span><span><i></i>回避</span><small>点击圆点记录完成</small></div></div>
 <div id="list">
 <div class="filters"><input id="search" type="search" placeholder="搜索作品或评审人" aria-label="搜索作品或评审人"><select id="status" aria-label="筛选状态"><option value="">全部状态</option><option>新分配</option><option>已完成</option><option>待补</option></select><button id="clear">清除筛选</button></div>
 <small id="count"></small>
 <table><thead><tr><th>作品</th><th>评审人</th><th>状态</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table>
 <div class="line" id="pager"><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div></div>
-<div id="matrixView" hidden><div id="legend">行是作品，列是评审人。点击 ● 标记完成，点击 ✓ 解除锁定。× 表示作者或回避，空白表示未分配。</div><div id="matrix"></div></div>
-</div></div>
-</section></div>
-<footer>仅在本页处理数据。刷新前请保存规则。搜索和筛选仅影响列表，导出始终包含全部记录。</footer>
+
+</div>
+<details id="stats"><summary>工作量明细 <span id="spread"></span></summary><div id="loads"></div><div class="metrics">覆盖率 <b id="ratio"></b>　已分配 <b id="filled"></b>　待补 <b id="gap"></b>　最高负荷 <b id="peak"></b></div></details>
+</div></section>
+<section id="rules">
+<div class="line"><h2>名单与规则</h2><button id="undo" disabled>还原</button></div>
+<div id="tabs"><button>评审人</button><button>作品</button><button>已完成</button><button>JSON</button></div>
+<div id="editor"><small id="help"></small><div id="scroller"><table id="grid"></table></div><button id="append"></button></div>
+<div id="advanced" hidden>
+<label for="req">评审人和作品 · JSON</label><textarea id="req" rows="13" spellcheck="false"></textarea>
+<label for="locks">已完成评审</label><textarea id="locks" rows="3" spellcheck="false"></textarea>
+</div><button id="go">重新分配</button>
+<p id="notice" role="alert"></p>
+<details><summary>导入与保存说明</summary>先保存当前规则 CSV 作为模板，将编号列按文本编辑，保留表头，另存为 UTF-8 CSV。成功导入或切换示例会替换输入。保存规则可保留已完成记录，结果 CSV 仅供查阅。请使用匿名编号。</details>
+</section>
+</div>
+<footer><span>MoonReview　/　0.7.0</span><span>数据仅在本机处理，离开前请保存规则。</span></footer>
 </main>
 <script type="module">
 import {plan} from "./demo.js";
@@ -48,6 +48,7 @@ let output;
 const lines=arr=>'[\n'+arr.map(x=>'    '+JSON.stringify(x)).join(',\n')+'\n  ]';
 function sample(){
   const k=$('preset').selectedIndex;
+  $('title').textContent=$('preset').selectedOptions[0].textContent;
   const n=[5,2,2,50,3][k],quota=[2,3,3,3,2][k];
   const reviewers=Array.from({length:n},(_,i)=>({id:'R'+(i+1),capacity:quota}));
   let papers=reviewers.map(({id},i)=>({id:'P'+(i+1),authors:[id],blocked:[],need:quota}));
@@ -62,7 +63,16 @@ function sample(){
   $('locks').value=JSON.stringify(fixed);render();run();
 }
 function message(text,warn=true){$('msg').textContent=text;$('msg').className=warn?'warn':''}
-function reset(){output=null;$('notice').textContent='';$('undo').disabled=!checkpoint;$('report').disabled=$('save').disabled=true;$('results').hidden=true;message('输入已修改，请重新分配。')}
+function reset(){
+  output=null;
+  $('asList').disabled=$('asMatrix').disabled=true;
+  $('notice').textContent='';
+  $('undo').disabled=!checkpoint;
+  $('report').disabled=$('save').disabled=true;
+  $('results').hidden=!checkpoint;
+  $('results').inert=true;
+  message('规则已修改。下方是上次的分配，请重新分配或还原。');
+}
 function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 let locked=0,records=[],page=0,person='',checkpoint=null,lastResult;
 const size=10;
@@ -99,11 +109,18 @@ function drawList(){
 }
 function drawMatrix(){
   const host=$('matrix'),[people,papers]=state();
+  const left=host.scrollLeft,top=host.scrollTop;
   const assigned=new Map(papers.map(p=>[p.id,new Map()]));
   output.assignments.forEach(({paper,reviewer},i)=>assigned.get(paper).set(reviewer,i));
   const table=document.createElement('table'),header=table.createTHead().insertRow();
   add(header,'th','作品');
-  for(const r of people)add(header,'th',r.id);
+  const loads=new Map(people.map(r=>[r.id,0]));
+  for(const a of output.assignments)loads.set(a.reviewer,loads.get(a.reviewer)+1);
+  for(const r of people){
+    const th=add(header,'th',r.id);
+    const usage=add(th,'small',loads.get(r.id)+' / '+r.capacity);
+    usage.title='已分配 / 上限';
+  }
   const body=table.createTBody();
   for(const p of papers){
     const row=body.insertRow(),gap=Object.hasOwn(output.missing,p.id)?output.missing[p.id]:0;
@@ -113,15 +130,22 @@ function drawMatrix(){
     for(const r of people){
       const cell=row.insertCell(),index=assigned.get(p.id).get(r.id);
       if(index!==undefined){
-        const b=add(cell,'button',index<locked?'✓':'●');
+        const b=add(cell,'button',index<locked?'✓':'');
         b.className=index<locked?'locked':'';
         b.title=p.id+' · '+r.id+' · '+(index<locked?'解除锁定':'标记完成');
         b.setAttribute('aria-label',b.title);
         b.onclick=()=>changeLock(index);
-      }else if(blocked.has(r.id)){cell.className='blocked';cell.textContent='×'}
+      }else if(blocked.has(r.id)){cell.className='blocked';cell.title='作者或回避';cell.setAttribute('aria-label','作者或回避')}
     }
   }
   host.replaceChildren(table);
+  host.scrollLeft=left;host.scrollTop=top;
+  table.onmouseover=e=>{
+    const cell=e.target.closest('td');
+    if(!cell)return;
+    for(const h of header.cells)h.classList.toggle('active',h.cellIndex===cell.cellIndex);
+  };
+  table.onmouseleave=()=>{for(const h of header.cells)h.classList.remove('active')};
 }
 function changeLock(index){
   const next=toggleLock(output.assignments,index,locked);
@@ -130,17 +154,18 @@ function changeLock(index){
   $('locks').value=JSON.stringify(next.fixed,null,2);
   records=entries(output,locked);
   render();remember();mode(!$('matrixView').hidden);
-  $('notice').textContent='完成记录已更新，分配关系未变。请保存规则 CSV 以保留进度。';
-  $('lockCount').textContent='已完成 '+locked+' 份';
+  $('notice').textContent='已更新完成记录。保存规则可保留进度。';
+  $('lockCount').textContent='已完成 '+locked+' / '+output.assignments.length;
 }
 function remember(){
-  checkpoint={preset:$('preset').selectedIndex,request:$('req').value,locks:$('locks').value,view,raw:JSON.stringify(lastResult)};
+  checkpoint={title:$('title').textContent,preset:$('preset').selectedIndex,request:$('req').value,locks:$('locks').value,view,raw:JSON.stringify(lastResult)};
   $('undo').disabled=true;
 }
 $('undo').onclick=()=>{
   if(!checkpoint)return;
   $('req').value=checkpoint.request;
   $('locks').value=checkpoint.locks;
+  $('title').textContent=checkpoint.title;
   view=checkpoint.view;
   $('preset').selectedIndex=checkpoint.preset;
   render();run(checkpoint.raw);
@@ -155,21 +180,22 @@ $('asMatrix').onclick=()=>mode(true);
 function run(saved){
   reset();
   const raw=saved??plan($('req').value,$('locks').value);
-  if(!raw.startsWith('{')){message('请检查输入格式、编号和已完成记录。\n'+raw);return}
+  if(!raw.startsWith('{')){message('未更新分配，请检查编号和已完成记录。\n'+raw);return}
   lastResult=JSON.parse(raw);
   const {plan:result,reason,issues}=lastResult;
   const {reviewers}=JSON.parse($('req').value),fixed=JSON.parse($('locks').value);
   const loads=new Map(reviewers.map(r=>[r.id,0]));
   for(const a of result.assignments)loads.set(a.reviewer,loads.get(a.reviewer)+1);
+  $('totals').textContent=reviewers.length+' 位评审人　/　'+state()[1].length+' 件作品';
   const total=result.assignments.length+Number(reason?.shortfall??0);
   const percent=total?Math.min(result.assignments.length===total?100:99.9,Math.round(result.assignments.length/total*1000)/10):0;
   $('ratio').textContent=total?percent+'%':'—';
-  $('ring').style.setProperty('--progress',percent+'%');
+
   locked=fixed.length;output=result;records=entries(result,locked);clearFilters();
   $('filled').textContent=result.assignments.length;
   $('gap').textContent=reason?.shortfall??0;
   $('peak').textContent=Math.max(0,...loads.values());
-  $('lockCount').textContent='已完成 '+locked+' 份';
+  $('lockCount').textContent='已完成 '+locked+' / '+output.assignments.length;
   const frequency=new Map();
   for(const value of loads.values())frequency.set(value,(frequency.get(value)||0)+1);
   const hist=[...frequency].sort((a,b)=>a[0]-b[0]).map(([v,n])=>n+' 人'+(n===1?'评':'各评')+v+' 份');
@@ -192,7 +218,8 @@ function run(saved){
   if(reason)message('仍缺 '+reason.shortfall+' 个评审名额。作品 '+reason.papers.join('、')+' 剩余需求为 '+reason.demand+'，合格评审最多还能承担 '+reason.supply+' 份。\n本次缺额：'+Object.entries(result.missing).map(([p,v])=>p+' × '+v).join('，'));
   else if(issues.length)message(issues.join('\n'));
   else message('已全部分配，独立核验通过。',false);
-  remember();mode(false);$('results').hidden=false;$('report').disabled=$('save').disabled=false;
+  $('asList').disabled=$('asMatrix').disabled=false;
+  $('results').inert=false;remember();mode(true);$('results').hidden=false;$('matrix').scrollTo(0,0);$('report').disabled=$('save').disabled=false;
 }
 $('preset').onchange=sample;$('go').onclick=()=>{
   run();
@@ -215,6 +242,7 @@ function storeState([reviewers,papers,fixed]){
   $('locks').value=JSON.stringify(fixed,null,2);
 }
 function render(){
+
   const json=view===3;
   $('editor').hidden=json;$('advanced').hidden=!json;
   [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(view===i)));
@@ -223,7 +251,7 @@ function render(){
   const [name,titles,keys]=schema[view];
   const grid=$('grid');grid.replaceChildren();
   const head=grid.createTHead().insertRow();
-  for(const title of [...titles,'操作'])add(head,'th',title);
+  for(const title of [...titles,''])add(head,'th',title);
   const body=grid.createTBody();
   list.forEach((item,i)=>{
     const tr=body.insertRow();
@@ -262,7 +290,7 @@ function render(){
         storeState(data);reset();
       };
     });
-    const del=add(tr.insertCell(),'button','删除');
+    const del=add(tr.insertCell(),'button','−');del.title='删除此行';
     del.setAttribute('aria-label','删除'+name+(i+1));
     del.onclick=()=>{list.splice(i,1);storeState(data);reset();render()};
   });
@@ -272,7 +300,7 @@ function render(){
     storeState(data);reset();render();
     $('grid').querySelector('tbody tr:last-child input').focus();
   };
-  $('help').textContent=['上限是每人最多承担的评审份数。改名会同步作者、回避名单及已完成记录。','多人编号以 | 分隔。作者必填，回避人员可留空。','只录入确实已完成的任务，续排时这些记录会被锁定。'][view];
+  $('help').textContent=['修改编号会同步更新作者、回避和完成记录。','多人编号以 | 分隔。作者必填，回避人员可留空。','只录入确实已完成的任务，续排时这些记录会被锁定。'][view];
 }
 function switchView(i){
   if(view===3 && i!==3){
@@ -316,6 +344,7 @@ $('file').onchange=async e=>{
     const raw=plan(JSON.stringify(request),JSON.stringify(fixed));
     if(!raw.startsWith('{'))throw Error(raw);
     storeState([request.reviewers,request.papers,fixed]);
+    $('title').textContent=file.name.replace(/\.csv$/i,'')||'自定义规则';
     $('preset').selectedIndex=5;view=0;render();run();
   }catch(e){$('notice').textContent='导入失败，原数据已保留。'+e.message}
 };
