@@ -1,5 +1,12 @@
 # Changes
 
+## 0.8.0
+
+- Group reviews by work and track progress directly beside each title.
+- Filter works by remaining reviews, completion or missing assignments.
+- Switch between individual workloads, the task list and the assignment matrix.
+- Edit rules in a separate dialog and use a compact two-line layout on mobile.
+
 ## 0.7.0
 
 - Open directly on the assignment sheet, with per-reviewer totals in the column headings.

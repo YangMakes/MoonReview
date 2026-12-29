@@ -16,3 +16,17 @@ export function filterRows(rows,query,status,person){
   return rows.filter(r=>(!status||status===r.status)&&(!person||person===r.reviewer)&&
     [r.paper,r.reviewer??''].some(x=>x.toLowerCase().includes(s)));
 }
+
+export function groupWorks(papers,records,order){
+  const groups=new Map(papers.map(p=>[p.id,{...p,rows:[],done:0,gap:0}]));
+  for(const row of records){
+    const g=groups.get(row.paper);
+    if(row.gap)g.gap=row.gap;
+    else{
+      g.rows.push(row);
+      if(row.status==='已完成')g.done++;
+    }
+  }
+  for(const g of groups.values())g.rows.sort((a,b)=>order.get(a.reviewer)-order.get(b.reviewer));
+  return [...groups.values()];
+}

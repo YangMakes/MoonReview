@@ -4,16 +4,30 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'">
 <title>MoonReview · 互评分配台</title>
 <style>/* workspace */</style>
-<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#22221f"/><path fill="#ffb319" d="M20 2a18 18 0 0 1 0 36 9 18 0 0 0 0-36Z"/></svg>MoonReview</div>
-<nav><button id="upload">导入规则</button><button id="template">保存规则</button><input type="file" hidden id="file" accept=".csv,text/csv">
-<button id="save" disabled>导出 JSON</button><button id="report" disabled>导出 CSV <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg></button></nav></header>
-<main>
-<div class="hero"><div class="title"><h1 id="title">课程互评</h1><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg><select id="preset" aria-label="切换示例"><option>课程互评</option><option>回避冲突</option><option>中途续排</option><option>50 人班级</option><option>四份任务，三位评审</option><option disabled>自定义规则</option></select></div><span id="totals"></span><a href="#rules">编辑名单 ↓</a></div>
-<div class="grid"><section id="summary">
-<div class="line"><div class="switch"><button id="asMatrix" aria-pressed="true">分配表</button><button id="asList" aria-pressed="false">任务清单</button></div><small id="lockCount"></small></div>
-<div id="msg" role="status">正在载入…</div>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#273bad"/><path fill="white" d="M17 5A11 11 0 1 0 27 18 10 10 0 0 1 17 5"/><path d="m17 13 3 3 7-8" stroke="white" stroke-width="2.5" fill="none"/></svg>MoonReview</div>
+<div class="batch"><small id="source">示例</small><span id="title"></span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="preset" aria-label="切换示例"><option>软件工程课程互评</option><option>回避冲突</option><option>中途续排</option><option>50 人班级</option><option>四份任务，三位评审</option><option disabled>自定义规则</option></select></div>
+<nav><button id="upload"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>导入规则</button><input type="file" hidden id="file" accept=".csv,text/csv">
+<details id="export"><summary>导出<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></summary><div><button id="template">保存规则 CSV</button><button id="report" disabled>导出结果 CSV</button><button id="save" disabled>导出 JSON</button></div></details></nav></header>
+<aside>
+<div class="views">
+<button id="asWorks"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>作品</button>
+<button id="asList"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M2 5l1 1 2-2M2 11l1 1 2-2M2 17l1 1 2-2"/></svg>任务清单</button>
+<button id="asMatrix"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 3v18"/></svg>分配矩阵</button></div>
+<details open id="stats"><summary>评审人 <small>分配 / 上限</small></summary><div id="loads"></div></details>
+<small class="local">本地处理 · 关闭前请保存规则</small>
+</aside>
+<main id="summary">
+<div class="line"><h1 id="heading">作品</h1><button id="edit"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>名单与规则</button></div>
+<div class="meta"><span id="totals"></span><span id="lockCount"></span></div>
+<div id="msg" role="status">正在载入…</div><p id="notice" role="alert"></p>
 <div id="results" hidden>
 <div id="detail">
+<section id="works">
+<div id="filters"><button>全部</button><button>待评</button><button>已完成</button><button>待补</button></div>
+<table><thead><tr><th>作品名称</th><th>评审人</th><th>完成进度</th></tr></thead><tbody id="projects"></tbody></table>
+<div class="line" id="workPager"><button id="back">上一页</button><small id="current"></small><button id="forward">下一页</button></div>
+</section>
 <div id="matrixView"><div id="matrix"></div>
 <div id="legend"><span><i></i>待评</span><span><i>✓</i>已完成</span><span><i></i>回避</span><small>点击圆点记录完成</small></div></div>
 <div id="list">
@@ -23,37 +37,40 @@
 <div class="line" id="pager"><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div></div>
 
 </div>
-<details id="stats"><summary>工作量明细 <span id="spread"></span></summary><div id="loads"></div><div class="metrics">覆盖率 <b id="ratio"></b>　已分配 <b id="filled"></b>　待补 <b id="gap"></b>　最高负荷 <b id="peak"></b></div></details>
-</div></section>
-<section id="rules">
-<div class="line"><h2>名单与规则</h2><button id="undo" disabled>还原</button></div>
+<details class="metrics"><summary>分配详情 <span id="spread"></span></summary>覆盖率 <b id="ratio"></b>　已分配 <b id="filled"></b>　待补 <b id="gap"></b>　最高负荷 <b id="peak"></b></details>
+</div></main>
+<dialog id="rules" aria-label="名单与规则">
+<div class="line"><h2>名单与规则</h2><button id="close" title="关闭并放弃未应用的修改" aria-label="关闭并放弃未应用的修改">×</button></div>
 <div id="tabs"><button>评审人</button><button>作品</button><button>已完成</button><button>JSON</button></div>
 <div id="editor"><small id="help"></small><div id="scroller"><table id="grid"></table></div><button id="append"></button></div>
 <div id="advanced" hidden>
 <label for="req">评审人和作品 · JSON</label><textarea id="req" rows="13" spellcheck="false"></textarea>
 <label for="locks">已完成评审</label><textarea id="locks" rows="3" spellcheck="false"></textarea>
-</div><button id="go">重新分配</button>
-<p id="notice" role="alert"></p>
+</div><p id="error" role="alert"></p><div class="actions"><button id="undo" disabled>还原</button><button id="go">重新分配</button></div>
 <details><summary>导入与保存说明</summary>先保存当前规则 CSV 作为模板，将编号列按文本编辑，保留表头，另存为 UTF-8 CSV。成功导入或切换示例会替换输入。保存规则可保留已完成记录，结果 CSV 仅供查阅。请使用匿名编号。</details>
-</section>
-</div>
-<footer><span>MoonReview　/　0.7.0</span><span>数据仅在本机处理，离开前请保存规则。</span></footer>
-</main>
+</dialog>
 <script type="module">
 import {plan} from "./demo.js";
 import {readRules,writeRules,writePlan} from "./csv.mjs";
-import {toggleLock,entries,filterRows} from "./workspace.mjs";
+import {toggleLock,entries,filterRows,groupWorks} from "./workspace.mjs";
 const $=id=>document.getElementById(id);
 let output;
 const lines=arr=>'[\n'+arr.map(x=>'    '+JSON.stringify(x)).join(',\n')+'\n  ]';
 function sample(){
   const k=$('preset').selectedIndex;
   $('title').textContent=$('preset').selectedOptions[0].textContent;
-  const n=[5,2,2,50,3][k],quota=[2,3,3,3,2][k];
+  const n=[8,2,2,50,3][k],quota=[2,3,3,3,2][k];
   const reviewers=Array.from({length:n},(_,i)=>({id:'R'+(i+1),capacity:quota}));
   let papers=reviewers.map(({id},i)=>({id:'P'+(i+1),authors:[id],blocked:[],need:quota}));
   if(k===4)papers=['W','X','Y','Z'].map(id=>({id,authors:['C'],blocked:[],need:1}));
   let fixed=[];
+  if(k===0){
+    const names=['青竹','白露','山茶','北辰','松风','云杉','墨石','秋水'];
+    const titles=['校园二手交易平台','图书借阅管理系统','自习室预约小程序','社团活动日历','宿舍报修系统','校车实时查询','食堂错峰助手','实验设备共享平台'];
+    reviewers.forEach((r,i)=>r.id=names[i]);
+    papers=titles.map((id,i)=>({id,authors:[names[i]],blocked:[],need:2}));
+    fixed=[[0,1],[0,2],[1,3],[3,4],[4,5],[4,6],[6,7]].map(([i,j])=>({paper:titles[i],reviewer:names[j]}));
+  }
   if(k===1||k===2){
     papers=['X','Y','Z'].map(id=>({id,authors:['C'],blocked:[],need:1}));
     if(k===1){reviewers[0].capacity=1;papers[0].authors=['R2'];papers[1].blocked=['R2']}
@@ -62,7 +79,7 @@ function sample(){
   $('req').value='{\n  "reviewers": '+lines(reviewers)+',\n  "papers": '+lines(papers)+'\n}';
   $('locks').value=JSON.stringify(fixed);render();run();
 }
-function message(text,warn=true){$('msg').textContent=text;$('msg').className=warn?'warn':''}
+function message(text,warn=true){if($('rules').open&&warn){$('error').textContent=text;$('error').scrollIntoView({block:'nearest'});return}$('msg').textContent=text;$('msg').className=warn?'warn':''}
 function reset(){
   output=null;
   $('asList').disabled=$('asMatrix').disabled=true;
@@ -71,7 +88,8 @@ function reset(){
   $('report').disabled=$('save').disabled=true;
   $('results').hidden=!checkpoint;
   $('results').inert=true;
-  message('规则已修改。下方是上次的分配，请重新分配或还原。');
+  $('error').textContent='';
+  $('close').textContent='取消修改';
 }
 function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 let locked=0,records=[],page=0,person='',checkpoint=null,lastResult;
@@ -80,12 +98,66 @@ function clearFilters(){
   page=0;person='';$('status').value='';$('search').value='';
   for(const bar of $('loads').children)bar.setAttribute('aria-pressed','false');
 }
-function mode(matrix){
-  $('list').hidden=matrix;$('matrixView').hidden=!matrix;
-  $('asMatrix').setAttribute('aria-pressed',String(matrix));
-  $('asList').setAttribute('aria-pressed',String(!matrix));
-  if(matrix)drawMatrix();else drawList();
+let currentView='Works',filter=0,workPage=0,order=new Map();
+function mode(next){
+  currentView=next;
+  for(const name of ['Works','List','Matrix']){
+    $({Works:'works',List:'list',Matrix:'matrixView'}[name]).hidden=name!==next;
+    $('as'+name).setAttribute('aria-pressed',String(name===next));
+  }
+  $('heading').textContent=$('as'+next).textContent;
+  if(next!=='List')clearFilters();
+  if(next==='Matrix')drawMatrix();
+  else if(next==='List')drawList();
+  else drawWorks();
 }
+function avatar(host,id){
+  const el=add(host,'span',Array.from(id)[0]);
+  el.className='avatar tone'+(order.get(id)%8);
+  el.setAttribute('aria-hidden','true');
+}
+function drawWorks(){
+  const groups=groupWorks(state()[1],records,order);
+  const tests=[()=>true,g=>g.done<g.rows.length,g=>g.done===g.need,g=>g.gap>0];
+  [...$('filters').children].forEach((b,i)=>{
+    b.textContent=['全部','待评','已完成','待补'][i];
+    add(b,'small',groups.filter(tests[i]).length);
+    b.setAttribute('aria-pressed',String(i===filter));
+    b.onclick=()=>{filter=i;workPage=0;drawWorks()};
+  });
+  const found=groups.filter(tests[filter]),pages=Math.max(1,Math.ceil(found.length/size));
+  workPage=Math.min(workPage,pages-1);
+  $('workPager').hidden=pages===1;
+  $('current').textContent=(workPage+1)+' / '+pages;
+  $('back').disabled=!workPage;$('forward').disabled=workPage+1===pages;
+  const body=$('projects');body.replaceChildren();
+  if(!found.length)add(add(body,'tr',''),'td','没有符合条件的作品').colSpan=3;
+  for(const g of found.slice(workPage*size,(workPage+1)*size)){
+    const row=body.insertRow(),title=row.insertCell(),names=add(row.insertCell(),'div','');
+    names.className='names';
+    add(title,'strong',g.id);
+    for(const r of g.rows){
+      const b=add(names,'button','');
+      avatar(b,r.reviewer);add(b,'span',r.reviewer);
+      b.title=g.id+' · '+r.reviewer+' · '+(r.i<locked?'解除锁定':'标记完成');
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',String(r.i<locked));
+      b.onclick=()=>changeLock(r.i);
+    }
+    if(g.gap)add(names,'span','缺 '+g.gap+' 人').className='gap';
+    const progress=add(row.insertCell(),'span',g.done+' / '+g.need);
+    progress.className='progress'+(g.done===g.need?' complete':'');
+    progress.style.setProperty('--angle',360*g.done/(g.need||1)+'deg');
+  }
+}
+$('back').onclick=()=>{workPage--;drawWorks()};
+$('forward').onclick=()=>{workPage++;drawWorks()};
+$('asWorks').onclick=()=>mode('Works');
+$('edit').onclick=()=>{$('rules').showModal();$('error').textContent=''};
+$('close').onclick=()=>$('rules').close();
+$('rules').onclose=()=>{if(!output&&checkpoint)$('undo').click()};
+document.addEventListener('click',e=>{if(!e.target.closest('#export summary'))$('export').open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('export').open=false});
 function drawList(){
   const found=filterRows(records,$('search').value,$('status').value,person);
   const pages=Math.max(1,Math.ceil(found.length/size));
@@ -95,7 +167,7 @@ function drawList(){
   if(!found.length)add(add(body,'tr',''),'td','无匹配记录').colSpan=4;
   for(const row of found.slice(page*size,(page+1)*size)){
     const tr=body.insertRow();
-    add(tr,'td',row.paper);add(tr,'td',row.reviewer??'—');
+    add(tr,'td',row.paper);const who=tr.insertCell();if(row.reviewer)avatar(who,row.reviewer);add(who,'span',row.reviewer??'—');
     const badge=add(tr.insertCell(),'span',row.gap?'缺 '+row.gap+' 人':row.status);
     badge.className='tag '+(row.gap?'gap':row.i<locked?'fixed':'');
     const cell=tr.insertCell();
@@ -153,13 +225,14 @@ function changeLock(index){
   output.assignments=next.rows;locked=next.fixed.length;
   $('locks').value=JSON.stringify(next.fixed,null,2);
   records=entries(output,locked);
-  render();remember();mode(!$('matrixView').hidden);
-  $('notice').textContent='已更新完成记录。保存规则可保留进度。';
+  $('source').textContent='本地';
+  render();remember();mode(currentView);
   $('lockCount').textContent='已完成 '+locked+' / '+output.assignments.length;
 }
 function remember(){
   checkpoint={title:$('title').textContent,preset:$('preset').selectedIndex,request:$('req').value,locks:$('locks').value,view,raw:JSON.stringify(lastResult)};
   $('undo').disabled=true;
+  $('close').textContent='×';
 }
 $('undo').onclick=()=>{
   if(!checkpoint)return;
@@ -174,13 +247,15 @@ $('prev').onclick=()=>{page--;drawList()};
 $('next').onclick=()=>{page++;drawList()};
 $('clear').onclick=()=>{clearFilters();drawList()};
 $('search').oninput=$('status').onchange=()=>{page=0;drawList()};
-$('asList').onclick=()=>mode(false);
-$('asMatrix').onclick=()=>mode(true);
+$('asList').onclick=()=>mode('List');
+$('asMatrix').onclick=()=>mode('Matrix');
 
 function run(saved){
   reset();
   const raw=saved??plan($('req').value,$('locks').value);
   if(!raw.startsWith('{')){message('未更新分配，请检查编号和已完成记录。\n'+raw);return}
+  if($('rules').open)$('rules').close();
+  $('source').textContent=$('preset').selectedIndex===5?'本地':'示例';
   lastResult=JSON.parse(raw);
   const {plan:result,reason,issues}=lastResult;
   const {reviewers}=JSON.parse($('req').value),fixed=JSON.parse($('locks').value);
@@ -200,31 +275,28 @@ function run(saved){
   for(const value of loads.values())frequency.set(value,(frequency.get(value)||0)+1);
   const hist=[...frequency].sort((a,b)=>a[0]-b[0]).map(([v,n])=>n+' 人'+(n===1?'评':'各评')+v+' 份');
   $('spread').textContent=hist.join('　·　')||'未设置评审人';
+  order=new Map(reviewers.map((r,i)=>[r.id,i]));
   const bars=$('loads');bars.replaceChildren();
   for(const r of reviewers){
-    const row=add(bars,'button','');row.className='bar';add(row,'span',r.id);
+    const row=add(bars,'button','');row.className='bar';avatar(row,r.id);add(row,'span',r.id);
     row.setAttribute('aria-pressed','false');
     row.onclick=()=>{
       const selected=person===r.id;
       clearFilters();person=selected?'':r.id;
-      row.setAttribute('aria-pressed',String(!selected));mode(false);
+      row.setAttribute('aria-pressed',String(!selected));mode('List');
       $('detail').scrollIntoView({block:'nearest'});
     };
-    const used=loads.get(r.id),track=add(row,'span','');track.className='track';
-    const bar=add(track,'i','');bar.style.width=(100*used/(r.capacity||1))+'%';
-    if(used===r.capacity)bar.className='full';
+    const used=loads.get(r.id);
     add(row,'span',used+' / '+r.capacity);
   }
   if(reason)message('仍缺 '+reason.shortfall+' 个评审名额。作品 '+reason.papers.join('、')+' 剩余需求为 '+reason.demand+'，合格评审最多还能承担 '+reason.supply+' 份。\n本次缺额：'+Object.entries(result.missing).map(([p,v])=>p+' × '+v).join('，'));
   else if(issues.length)message(issues.join('\n'));
-  else message('已全部分配，独立核验通过。',false);
+  else message('',false);
   $('asList').disabled=$('asMatrix').disabled=false;
-  $('results').inert=false;remember();mode(true);$('results').hidden=false;$('matrix').scrollTo(0,0);$('report').disabled=$('save').disabled=false;
+  $('results').inert=false;remember();filter=workPage=0;mode(saved?currentView:'Works');$('results').hidden=false;$('matrix').scrollTo(0,0);$('report').disabled=$('save').disabled=false;
 }
-$('preset').onchange=sample;$('go').onclick=()=>{
-  run();
-  if(matchMedia('(max-width:980px)').matches)$('summary').scrollIntoView();
-};
+$('preset').onchange=()=>{view=0;sample()};
+$('go').onclick=()=>run();
 $('req').oninput=$('locks').oninput=()=>{$('preset').selectedIndex=5;reset()};
 const schema=[
   ['评审人',['编号','上限'],['id','capacity']],
@@ -348,5 +420,6 @@ $('file').onchange=async e=>{
     $('preset').selectedIndex=5;view=0;render();run();
   }catch(e){$('notice').textContent='导入失败，原数据已保留。'+e.message}
 };
+$('stats').open=!matchMedia('(max-width:880px)').matches;
 sample();
 </script></html>

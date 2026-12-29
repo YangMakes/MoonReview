@@ -8,7 +8,7 @@ manage accounts, send assignments, or grade work.
 
 ## Offline demo
 
-Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.7.0/MoonReview.html)
+Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.8.0/MoonReview.html)
 and open it locally in a modern browser. No server or network access is required.
 The Chinese interface includes five editable examples, lock-aware balancing,
 load charts, explanations for incomplete allocations and JSON export.
@@ -17,9 +17,9 @@ To rebuild and check the offline bundle from a checkout, run
 
 ### Track reviews
 
-The matrix opens first. Amber dots are pending assignments, black checks are completed reviews, and hatching marks exclusions. Column headings show load and capacity. Pending edits dim the last result and disable exports until you restore or recompute.
+The opening view groups reviews by work. Click a reviewer beside a title to toggle completion. The sample uses fictional project titles and aliases. In the matrix, blue dots indicate pending assignments, green checks indicate completed reviews and hatching marks exclusions.
 
-Use the list to search by ID, filter by status or select a workload bar.
+Use the list to search by ID, filter by status or select a reviewer in the sidebar.
 The matrix shows papers as rows and reviewers as columns. Toggle an assigned
 cell to lock or unlock it without changing the assignment set. Saving the
 rules CSV preserves completed reviews across sessions. Reimporting rules
