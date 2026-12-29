@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.0
+
+- Redesigned the offline workspace for desktop and narrow screens.
+- Added an assignment matrix, searchable paged list, workload filters and shortage rows.
+- Mark completed reviews without reassigning the rest and restore the last plan after edits.
+
 ## 0.5.0
 
 - Added editable tables with linked identifier changes in the offline demo.

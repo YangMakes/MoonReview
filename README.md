@@ -8,12 +8,22 @@ manage accounts, send assignments, or grade work.
 
 ## Offline demo
 
-Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.5.0/MoonReview.html)
+Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.6.0/MoonReview.html)
 and open it locally in a modern browser. No server or network access is required.
 The Chinese interface includes five editable examples, lock-aware balancing,
 load charts, explanations for incomplete allocations and JSON export.
 To rebuild and check the offline bundle from a checkout, run
 `python3 demo/build.py && node tests/demo.mjs`.
+
+### Track reviews
+
+Use the list to search by ID, filter by status or select a workload bar.
+The matrix shows papers as rows and reviewers as columns. Toggle an assigned
+cell to lock or unlock it without changing the assignment set. Saving the
+rules CSV preserves completed reviews across sessions. Reimporting rules
+replans the unlocked work. Result exports always contain the full batch.
+Restore discards pending edits and returns to the last computed arrangement.
+No progress is stored automatically.
 
 ### Editable tables and CSV
 
