@@ -19,4 +19,5 @@ jobs:
       - run: python3 demo/build.py && node tests/demo.mjs
       - run: node tests/fairness.mjs
       - run: node tests/csv.mjs
+      - run: node tests/workspace.mjs
       - run: moon info && moon fmt && git diff --exit-code
