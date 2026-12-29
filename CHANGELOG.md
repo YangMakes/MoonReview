@@ -1,5 +1,11 @@
 # Changes
 
+## 0.7.0
+
+- Open directly on the assignment sheet, with per-reviewer totals in the column headings.
+- Keep the previous allocation visible and read-only during edits.
+- Keep batch titles stable and preserve the matrix scroll position when marking reviews.
+
 ## 0.6.0
 
 - Redesigned the offline workspace for desktop and narrow screens.

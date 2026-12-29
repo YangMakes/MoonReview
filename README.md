@@ -8,7 +8,7 @@ manage accounts, send assignments, or grade work.
 
 ## Offline demo
 
-Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.6.0/MoonReview.html)
+Download [MoonReview.html](https://github.com/YangMakes/MoonReview/releases/download/v0.7.0/MoonReview.html)
 and open it locally in a modern browser. No server or network access is required.
 The Chinese interface includes five editable examples, lock-aware balancing,
 load charts, explanations for incomplete allocations and JSON export.
@@ -16,6 +16,8 @@ To rebuild and check the offline bundle from a checkout, run
 `python3 demo/build.py && node tests/demo.mjs`.
 
 ### Track reviews
+
+The matrix opens first. Amber dots are pending assignments, black checks are completed reviews, and hatching marks exclusions. Column headings show load and capacity. Pending edits dim the last result and disable exports until you restore or recompute.
 
 Use the list to search by ID, filter by status or select a workload bar.
 The matrix shows papers as rows and reviewers as columns. Toggle an assigned
